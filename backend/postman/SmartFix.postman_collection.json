@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "SmartFix Enterprise Service Request API",
+    "_postman_id": "smartfix-api-collection-v1",
+    "description": "Complete Postman collection for SmartFix FastAPI backend (Auth, Service Requests, Comments, Users, Health).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register Employee",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_id\": \"EMP107\",\n  \"name\": \"Anil Kumar\",\n  \"email\": \"anil@example.com\",\n  \"department\": \"Finance\",\n  \"password\": \"Anil@2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"anil@example.com\",\n  \"password\": \"Anil@2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Create Service Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_type\": \"Laptop\",\n  \"asset_id\": \"LAP2045\",\n  \"title\": \"Laptop overheating\",\n  \"description\": \"Laptop shuts down automatically after 20 minutes of usage.\",\n  \"priority\": \"High\"\n}"
+        },
+        "url": "{{baseUrl}}/requests"
+      }
+    },
+    {
+      "name": "List Requests (Paginated & Filtered)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/requests?page=1&limit=10&sort_by=created_at&order=desc"
+      }
+    },
+    {
+      "name": "Get Request by ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/requests/SR101"
+      }
+    },
+    {
+      "name": "Assign Engineer",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"engineer_id\": \"ENG201\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/SR101/assign"
+      }
+    },
+    {
+      "name": "Update Request Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Progress\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/SR101/status"
+      }
+    },
+    {
+      "name": "Add Comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"comment\": \"Cooling fan is not functioning properly.\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/SR101/comments"
+      }
+    },
+    {
+      "name": "List Engineers",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/engineers"
+      }
+    }
+  ]
+}

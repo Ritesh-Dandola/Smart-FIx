@@ -1,0 +1,61 @@
+services:
+  smartfix-db:
+    image: postgres:16-alpine
+    container_name: smartfix-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smartfix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartfix_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-smartfix_db}
+    volumes:
+      - smartfix_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartfix} -d ${POSTGRES_DB:-smartfix_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - smartfix-net
+
+  smartfix-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartfix-backend
+    restart: unless-stopped
+    depends_on:
+      smartfix-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-smartfix}:${POSTGRES_PASSWORD:-smartfix_pass}@smartfix-db:5432/${POSTGRES_DB:-smartfix_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-smartfix-docker-secret-key}
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      APP_VERSION: 1.1.0
+    ports:
+      - "8000:8000"
+    networks:
+      - smartfix-net
+
+  smartfix-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    container_name: smartfix-frontend
+    restart: unless-stopped
+    depends_on:
+      - smartfix-backend
+    ports:
+      - "3000:80"
+    networks:
+      - smartfix-net
+
+volumes:
+  smartfix_pgdata:
+
+networks:
+  smartfix-net:
+    driver: bridge
