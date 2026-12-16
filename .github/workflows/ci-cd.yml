@@ -52,10 +52,21 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+  docker-build-check:
+    name: Verify Docker Images (Free CI)
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend & Frontend Docker Images
+        run: docker compose build
+
   build-and-deploy:
     name: Build Docker Image & Deploy to Cloud
-    needs: lint-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: docker-build-check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ENABLE_GCP_DEPLOY == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
